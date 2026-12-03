@@ -67,15 +67,13 @@ A WAG issued under this profile MUST conform to [Section 5][1] of the WAG specif
 
 ### 3.1. Issuer - `iss`
 
-The `iss` claim is the Workload Identity Provider's issuer identifier: an `https` URL with no query or fragment component, configured by the operator of the trust domain. It is not derived from the trust domain name.
-
-Each trust domain MUST use its own issuer identifier, and an issuer identifier MUST NOT be used by more than one trust domain. This is the dedicated-issuer arrangement the WAG specification recommends, and it lets an authorization server tell trust domains apart by `iss` alone.
+The `iss` claim is the Workload Identity Provider's issuer identifier: an `https` URL with no query or fragment component, configured by the operator of the trust domain. Compared to other JSON Web Token formats defined by JWT-SVID and WIT-SVID the `iss` claim of the WAG is required.
 
 ### 3.2. Subject - `sub`
 
 The `sub` claim MUST be set to the SPIFFE ID of the workload to which the WAG is issued. It MUST be the SPIFFE ID of an identity the attested caller is entitled to (see [Identifying the Caller](SPIFFE_Workload_API.md#41-identifying-the-caller)), or, in the [Broker Profile](#6-broker-profile), an identity the referenced workload is entitled to. It MUST NOT be the SPIFFE ID of a broker acting on behalf of a workload, and MUST NOT be taken from any field of the request other than as a selection among those identities.
 
-The WAG specification requires that an Agent Identifier never be reassigned to a different Agent. A SPIFFE ID names a workload rather than an instance of it, and many instances may share it, so a WAG identifies the logical workload, not the instance that fetched it. Operators MUST NOT reassign a SPIFFE ID that has been used as the subject of a WAG to an unrelated workload, because authorization servers may hold records and permissions keyed on it.
+The WAG specification requires that an Agent Identifier never be reassigned to a different Agent. A SPIFFE ID may be shared by many instances of a workload, so a WAG identifies the logical workload, not the instance that fetched it. Operators MUST NOT reassign a SPIFFE ID that has been used as the subject of a WAG to an unrelated workload, because authorization servers may hold records and permissions keyed on it.
 
 ### 3.3. Audience - `aud`
 
@@ -93,7 +91,10 @@ Lifetime and the `exp`, `iat` and `jti` claims are as defined in [Section 5][1] 
 
 ### 3.6. Additional Claims
 
-A server MAY include the `nickname` claim and other claims about the workload, as permitted by the WAG specification. A server MUST NOT include a claim whose value was supplied by the workload in the request, except for `aud` and `scope` as described above.
+A server MAY include the `nickname` claim and other claims about the workload, as permitted by the WAG specification. A server MUST NOT include a claim whose value was supplied by the workload in the request, except for `aud` and `scope` as described above unless the server can verify that those values are correct.
+
+TODO: I'm not sure about that escape "unless the server can verify"...
+TODO: Do we want to define a spiffe.io or similar namespace to carry attestation attributes?
 
 ## 4. Signing Keys
 
