@@ -8,9 +8,9 @@ This document specifies a credential profile standard for the internet community
 
 ## Abstract
 
-The [Workload Authorization Grant][1] (WAG) lets a workload obtain OAuth access tokens from a third-party authorization server that has been configured, once, to trust the workload's platform, without a per-workload registration at that authorization server. The grant is a JWT that names one workload and is signed by the platform's Workload Identity Provider.
+The [Workload Authorization Grant][1] (WAG) lets a workload obtain OAuth access tokens from a third-party authorization server that has been configured, once, to trust the workload's platform, without a per-workload registration at that authorization server. The grant is a JWT that names one workload, carries its attributes and is signed by the platform's Workload Identity Provider.
 
-A SPIFFE deployment already attests workloads and names them with SPIFFE IDs. This profile lets a SPIFFE implementation act as the Workload Identity Provider: it defines how a WAG is issued for a SPIFFE workload, a gRPC service on the [SPIFFE Workload Endpoint](SPIFFE_Workload_Endpoint.md) from which a workload fetches its WAGs, and a gRPC service on the [SPIFFE Broker Endpoint](SPIFFE_Broker_Endpoint.md) from which a broker fetches WAGs on behalf of the workloads it represents.
+A SPIFFE deployment already attests workloads and names them with SPIFFE IDs. This profile lets a SPIFFE implementation act as the WAG Workload Identity Provider: it defines how a WAG is issued for a SPIFFE workload, a gRPC service on the [SPIFFE Workload Endpoint](SPIFFE_Workload_Endpoint.md) from which a workload fetches its WAGs, and a gRPC service on the [SPIFFE Broker Endpoint](SPIFFE_Broker_Endpoint.md) from which a broker (such as a sandbox acting on-behalf-of the workload) fetches WAGs on behalf of the workloads it represents.
 
 ## Table of Contents
 
@@ -41,9 +41,9 @@ Appendix B. [Example](#appendix-b-example)
 
 The WAG specification leaves out of scope how a workload obtains its grant. In a SPIFFE deployment the answer is natural: the workload already calls a local, unauthenticated endpoint whose implementation attests the caller and issues it credentials for its SPIFFE ID. This profile adds one RPC to that endpoint which returns a WAG instead of an SVID.
 
-A WAG is not an SVID. It is not presented to other SPIFFE workloads, it is not validated against a SPIFFE bundle by its recipient, and it is consumed only by an OAuth authorization server. For that reason this profile is not part of the [SPIFFE Workload API](SPIFFE_Workload_API.md). It is an independent gRPC service, versioned on its own, served on the SPIFFE Workload Endpoint as described in [Extensibility and Services Rendered](SPIFFE_Workload_Endpoint.md#7-extensibility-and-services-rendered). For the same reason, the broker variant is not part of the [SPIFFE Broker API](SPIFFE_Broker_API.md) but its own service on the SPIFFE Broker Endpoint.
+A WAG is not an SVID. It is not presented to other SPIFFE workloads, it is not validated against a SPIFFE bundle by its recipient, and it is consumed only by an OAuth authorization server. For that reason this profile is not part of the [SPIFFE Workload API](SPIFFE_Workload_API.md). It is an independent gRPC service and served on the SPIFFE Workload Endpoint as described in [Extensibility and Services Rendered](SPIFFE_Workload_Endpoint.md#7-extensibility-and-services-rendered). For the same reason, the broker variant is not part of the [SPIFFE Broker API](SPIFFE_Broker_API.md) but its own service on the SPIFFE Broker Endpoint.
 
-The service follows the shape of [OAuth 2.0 Token Exchange][2]: it reuses the token exchange parameter names, but it is carried over gRPC, the token type is fixed by the RPC, and the subject is never sent in the request. On the Workload Endpoint the subject is the attested caller. On the Broker Endpoint it is the workload the broker references, resolved and verified by the server.
+The service follows the rough shape of [OAuth 2.0 Token Exchange][2]: it reuses the token exchange parameter names, but it is carried over gRPC, the token type is fixed by the RPC, and the subject is never sent in the request. On the Workload Endpoint the subject is the attested caller. On the Broker Endpoint it is the workload the broker references, resolved and verified by the server.
 
 This profile defines no RPC for trust material. Authorization servers obtain the keys that verify a WAG as described in the WAG specification, not from the Workload Endpoint.
 
